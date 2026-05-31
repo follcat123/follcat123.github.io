@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>STAR FORCE</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #04060f;
+    --panel-bg:  #080d1c;
+    --border:    #1a2a4a;
+    --accent:    #00d4ff;
+    --accent2:   #ff3c6e;
+    --yellow:    #ffe566;
+    --text-dim:  #4a6080;
+    --text-mid:  #7a9ab8;
+    --text:      #c8dff0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh;
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  #wrap {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+  }
+
+  /* ── 게임 캔버스 영역 ── */
+  #gameContainer {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  #c {
+    display: block;
+    border-left:  1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+
+  /* ── 사이드바 ── */
+  #sidebar {
+    width: 164px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-left: none;
+    background: var(--panel-bg);
+  }
+
+  .panel {
+    padding: 14px 14px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel:last-child { border-bottom: none; flex: 1; }
+
+  .panel-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* 현황 패널 */
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+  .stat-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  #ui_score { color: var(--yellow); font-size: 13px; }
+  #ui_stage { color: var(--accent); }
+
+  /* 목숨·폭탄 아이콘 */
+  .icon-row { display: flex; gap: 4px; margin-top: 2px; }
+  .heart { color: var(--accent2); font-size: 13px; line-height: 1; }
+  .heart.empty { opacity: 0.2; }
+  .bomb-ic { color: var(--accent); font-size: 12px; line-height: 1; }
+  .bomb-ic.empty { opacity: 0.2; }
+
+  /* 진행 바 */
+  .prog-wrap {
+    margin-top: 8px;
+  }
+  .prog-label {
+    display: flex; justify-content: space-between;
+    font-size: 9px; color: var(--text-dim); margin-bottom: 3px;
+    letter-spacing: 1px;
+  }
+  .prog-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.1s;
+  }
+  .prog-fill.boss { background: var(--accent2); }
+
+  /* 랭킹 */
+  .rank-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid #0e1828;
+    font-size: 10px;
+  }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-pos { color: var(--text-dim); width: 18px; flex-shrink: 0; }
+  .rank-name { color: var(--text-mid); flex: 1; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank-score { color: var(--yellow); font-size: 9px; }
+  .rank-row.me .rank-name { color: var(--accent); }
+  .rank-row.me .rank-score { color: var(--accent); }
+  #rankEmpty { color: var(--text-dim); font-size: 10px; text-align: center; padding: 8px 0; }
+
+  /* 조작 키 */
+  .key-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; }
+  .key-item { display: flex; align-items: center; gap: 5px; }
+  .key {
+    background: #0e1828;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 2px 5px;
+    font-size: 9px;
+    color: var(--accent);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .key-desc { font-size: 9px; color: var(--text-dim); }
+
+  /* ── 오버레이 ── */
+  #overlay {
+    position: absolute; top: 0; left: 0;
+    width: 460px; height: 580px;
+    background: rgba(4, 6, 15, 0.93);
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    z-index: 20;
+    gap: 0;
+  }
+
+  .ov-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: var(--accent);
+    text-shadow: 0 0 30px rgba(0,212,255,0.5), 0 0 60px rgba(0,212,255,0.2);
+    margin-bottom: 4px;
+  }
+  .ov-sub {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+  .ov-hint {
+    font-size: 11px;
+    color: var(--text-mid);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+
+  #nameInp {
+    margin-top: 18px;
+    padding: 9px 14px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    background: #080d1c;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--accent);
+    text-align: center;
+    width: 180px;
+    outline: none;
+    letter-spacing: 2px;
+    transition: border-color 0.2s;
+  }
+  #nameInp:focus { border-color: var(--accent); box-shadow: 0 0 12px rgba(0,212,255,0.15); }
+  #nameInp::placeholder { color: var(--text-dim); font-size: 11px; letter-spacing: 2px; }
+
+  #startBtn {
+    margin-top: 14px;
+    padding: 11px 40px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    background: var(--accent);
+    color: #04060f;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+  }
+  #startBtn:hover {
+    background: #33e0ff;
+    box-shadow: 0 0 20px rgba(0,212,255,0.4);
+    transform: translateY(-1px);
+  }
+  #startBtn:active { transform: translateY(0); }
+
+  /* 게임오버/클리어 오버레이 공용 */
+  .ov-result {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+  .ov-score-big {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--yellow);
+    margin: 6px 0 2px;
+    letter-spacing: 2px;
+  }
+  .ov-rank-txt {
+    font-size: 11px;
+    color: var(--text-mid);
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .ov-btn {
+    padding: 11px 36px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: box-shadow 0.15s, transform 0.1s;
+  }
+  .ov-btn:hover { transform: translateY(-1px); }
+  .ov-btn:active { transform: translateY(0); }
+  .ov-btn-red  { background: var(--accent2); color: #fff; }
+  .ov-btn-red:hover  { box-shadow: 0 0 20px rgba(255,60,110,0.4); }
+  .ov-btn-cyan { background: var(--accent);  color: #04060f; }
+  .ov-btn-cyan:hover { box-shadow: 0 0 20px rgba(0,212,255,0.4); }
+</style>
+</head>
+<body>
+
+<div id="wrap">
+  <div id="gameContainer">
+    <canvas id="c" width="460" height="580"></canvas>
+    <div id="overlay">
+      <div class="ov-logo">STAR FORCE</div>
+      <div class="ov-sub">Space Shooter</div>
+      <div class="ov-hint">← → ↑ ↓ 이동 &nbsp;·&nbsp; SPACE 발사</div>
+      <div class="ov-hint">Z 폭탄 &nbsp;·&nbsp; P 일시정지</div>
+      <input id="nameInp" type="text" maxlength="8" placeholder="CALL SIGN" autocomplete="off" />
+      <button id="startBtn">LAUNCH</button>
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <!-- 점수/스테이지 -->
+    <div class="panel">
+      <div class="panel-title">Status</div>
+      <div class="stat-row">
+        <span class="stat-label">Score</span>
+        <span class="stat-val" id="ui_score">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Stage</span>
+        <span class="stat-val" id="ui_stage">1</span>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-label">
+          <span id="ui_prog_label">ENEMIES</span>
+          <span id="ui_prog_txt">0 / 15</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="ui_progbar" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 목숨·폭탄 -->
+    <div class="panel">
+      <div class="panel-title">Ship</div>
+      <div class="stat-row" style="margin-bottom:8px">
+        <span class="stat-label">Lives</span>
+        <div class="icon-row" id="ui_lives"></div>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Bombs</span>
+        <div class="icon-row" id="ui_bombs"></div>
+      </div>
+    </div>
+
+    <!-- 랭킹 -->
+    <div class="panel">
+      <div class="panel-title">Ranking</div>
+      <div id="rankList"><div id="rankEmpty">— no data —</div></div>
+    </div>
+
+    <!-- 조작 -->
+    <div class="panel">
+      <div class="panel-title">Controls</div>
+      <div class="key-grid">
+        <div class="key-item"><span class="key">ARROW</span><span class="key-desc">이동</span></div>
+        <div class="key-item"><span class="key">SPC</span><span class="key-desc">발사</span></div>
+        <div class="key-item"><span class="key">Z</span><span class="key-desc">폭탄</span></div>
+        <div class="key-item"><span class="key">P</span><span class="key-desc">정지</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx    = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+const keys = {};
+document.addEventListener('keydown', e => { keys[e.key] = true;  if (e.key === ' ') e.preventDefault(); });
+document.addEventListener('keyup',   e => { keys[e.key] = false; });
+
+const rnd  = (a, b) => Math.random() * (b - a) + a;
+const rndI = (a, b) => Math.floor(rnd(a, b));
+
+function rectHit(ax, ay, aw, ah, bx, by, bw, bh) {
+  return ax - aw/2 < bx + bw/2 && ax + aw/2 > bx - bw/2 &&
+         ay - ah/2 < by + bh/2 && ay + ah/2 > by - bh/2;
+}
+
+// ── Star ──
+class Star {
+  constructor(initY = false) {
+    this.x     = rnd(0, W);
+    this.y     = initY ? rnd(0, H) : 0;
+    this.speed = rnd(0.3, 1.6);
+    this.size  = rnd(0.5, 1.8);
+    this.alpha = rnd(0.15, 0.7);
+    this.hue   = rndI(0, 2) === 0 ? 200 : 0; // 파란/흰별
+  }
+  update() { this.y += this.speed; if (this.y > H) { this.y = 0; this.x = rnd(0, W); } }
+  draw() {
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle = this.hue === 200 ? '#aaddff' : '#ffffff';
+    ctx.fillRect(this.x, this.y, this.size, this.size);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ── Particle ──
+class Particle {
+  constructor(x, y, color) {
+    this.x = x; this.y = y;
+    this.vx = rnd(-3, 3); this.vy = rnd(-4, 1);
+    this.life = 32; this.maxLife = 32;
+    this.color = color; this.size = rnd(2, 4);
+  }
+  update() { this.x += this.vx; this.y += this.vy; this.vy += 0.06; this.life--; }
+  get dead() { return this.life <= 0; }
+  draw() {
+    ctx.globalAlpha = (this.life / this.maxLife) * 0.9;
+    ctx.fillStyle = this.color;
+    ctx.fillRect(this.x - this.size/2, this.y - this.size/2, this.size, this.size);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ── Bullet ──
+class Bullet {
+  constructor(x, y) { this.x = x; this.y = y; this.w = 3; this.h = 14; }
+  update() { this.y -= 12; }
+  get dead() { return this.y < -20; }
+  draw() {
+    // 총알 글로우
+    ctx.shadowColor = '#00d4ff';
+    ctx.shadowBlur  = 8;
+    ctx.fillStyle   = '#00d4ff';
+    ctx.fillRect(this.x - 1.5, this.y - 7, 3, 14);
+    ctx.shadowBlur  = 0;
+  }
+}
+
+// ── EnemyBullet ──
+class EnemyBullet {
+  constructor(x, y, vx, vy) { this.x = x; this.y = y; this.vx = vx; this.vy = vy; this.r = 4; this.age = 0; }
+  update() { this.x += this.vx; this.y += this.vy; this.age++; }
+  get dead() { return this.y > H+20 || this.y < -20 || this.x < -20 || this.x > W+20; }
+  draw() {
+    const pulse = 0.75 + Math.sin(this.age * 0.25) * 0.25;
+    ctx.globalAlpha = pulse;
+    ctx.shadowColor = '#ff3c6e';
+    ctx.shadowBlur  = 10;
+    ctx.fillStyle   = '#ff3c6e';
+    ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur  = 0;
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ── Enemy ──
+class Enemy {
+  constructor(stageNum) {
+    this.x = rnd(20, W-20); this.y = -24;
+    this.w = 22; this.h = 22; this.hp = 1;
+    this.speed = 1.4 + stageNum * 0.28;
+    this.score = 100;
+    this.shootTimer    = rndI(40, 100);
+    this.shootInterval = Math.max(30, 80 - stageNum * 5);
+    this.canShoot = stageNum >= 3;
+    this._dead = false;
+    this.wobble = rnd(0, Math.PI * 2);
+  }
+  get dead() { return this._dead || this.y > H+30; }
+
+  update(bullets, eBullets) {
+    this.y += this.speed;
+    this.wobble += 0.05;
+
+    if (this.canShoot) {
+      this.shootTimer--;
+      if (this.shootTimer <= 0) {
+        this.shootTimer = this.shootInterval;
+        const dx = game.player.x - this.x, dy = game.player.y - this.y;
+        const d  = Math.hypot(dx, dy) || 1;
+        eBullets.push(new EnemyBullet(this.x, this.y, dx/d*3, dy/d*3));
+      }
+    }
+
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      if (rectHit(this.x, this.y, this.w, this.h, bullets[i].x, bullets[i].y, bullets[i].w, bullets[i].h)) {
+        bullets.splice(i, 1);
+        this.hp--;
+        if (this.hp <= 0) {
+          for (let p = 0; p < 10; p++) game.particles.push(new Particle(this.x, this.y, '#ff6080'));
+          game.particles.push(new Particle(this.x, this.y, '#ffffff'));
+          game.score += this.score;
+          game.normalKillCount++;
+          game.updateHUD();
+          game.showRanking();
+          this._dead = true;
+          return;
+        }
+      }
+    }
+  }
+
+  draw() {
+    const wx = Math.sin(this.wobble) * 1.5;
+    const x = this.x + wx;
+    // 기체 본체
+    ctx.fillStyle = '#cc2244';
+    ctx.beginPath();
+    ctx.moveTo(x,      this.y - 12);
+    ctx.lineTo(x + 10, this.y +  8);
+    ctx.lineTo(x,      this.y +  4);
+    ctx.lineTo(x - 10, this.y +  8);
+    ctx.closePath(); ctx.fill();
+    // 날개 하이라이트
+    ctx.fillStyle = '#ff4466';
+    ctx.beginPath();
+    ctx.moveTo(x,     this.y - 8);
+    ctx.lineTo(x + 5, this.y + 4);
+    ctx.lineTo(x,     this.y + 1);
+    ctx.lineTo(x - 5, this.y + 4);
+    ctx.closePath(); ctx.fill();
+    // 엔진 빛
+    ctx.shadowColor = '#ff2244';
+    ctx.shadowBlur  = 6;
+    ctx.fillStyle   = '#ff9966';
+    ctx.fillRect(x - 2, this.y + 5, 4, 4);
+    ctx.shadowBlur  = 0;
+  }
+}
+
+// ── Boss ──
+class Boss {
+  static configs = [
+    { hp: 30,  color: '#cc1133', glow: '#ff2244', size: 42, speed: 1.5, si: 55 },
+    { hp: 60,  color: '#7722cc', glow: '#aa44ff', size: 52, speed: 2.0, si: 38 },
+    { hp: 100, color: '#cc5500', glow: '#ff8800', size: 60, speed: 2.5, si: 22 },
+  ];
+  constructor(num) {
+    const c = Boss.configs[num - 1];
+    this.x = W/2; this.y = 90;
+    this.w = c.size; this.h = c.size;
+    this.hp = c.hp; this.maxHp = c.hp;
+    this.color = c.color; this.glow = c.glow;
+    this.speed = c.speed; this.dir = 1;
+    this.shootTimer = 0; this.si = c.si;
+    this.num = num; this.phase = 0; this.age = 0;
+  }
+  get dead() { return this.hp <= 0; }
+
+  update(bullets, eBullets) {
+    this.x += this.speed * this.dir;
+    this.age++;
+    if (this.x > W - 60) this.dir = -1;
+    if (this.x < 60)     this.dir =  1;
+    if (this.hp <= this.maxHp / 2) this.phase = 1;
+    this.shootTimer--;
+    if (this.shootTimer <= 0) { this.shootTimer = this.si; this.shoot(eBullets); }
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      if (rectHit(this.x, this.y, this.w, this.h, bullets[i].x, bullets[i].y, bullets[i].w, bullets[i].h)) {
+        bullets.splice(i, 1);
+        this.hp--;
+        for (let p = 0; p < 3; p++) game.particles.push(new Particle(this.x + rnd(-20,20), this.y + rnd(-10,10), this.glow));
+      }
+    }
+  }
+
+  shoot(eBullets) {
+    if (this.num === 1) {
+      [-2, 0, 2].forEach(vx => eBullets.push(new EnemyBullet(this.x, this.y + this.h/2, vx, 4)));
+    } else if (this.num === 2) {
+      for (let i = 0; i < 6; i++) {
+        const a = (i/5) * Math.PI - Math.PI/2 + 0.2;
+        eBullets.push(new EnemyBullet(this.x, this.y + this.h/2, Math.cos(a)*4, Math.sin(a)*4));
+      }
+    } else {
+      const count = this.phase === 1 ? 16 : 8;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2 + (this.age * 0.03);
+        eBullets.push(new EnemyBullet(this.x, this.y, Math.cos(a)*3.5, Math.sin(a)*3.5));
+      }
+    }
+  }
+
+  draw() {
+    const pulse = 0.8 + Math.sin(this.age * 0.1) * 0.2;
+    // 외곽 글로우
+    ctx.shadowColor = this.glow;
+    ctx.shadowBlur  = 20 * pulse;
+    ctx.fillStyle   = this.color;
+    // 보스 본체 (육각형 느낌)
+    ctx.beginPath();
+    ctx.moveTo(this.x,            this.y - this.h/2);
+    ctx.lineTo(this.x + this.w/2, this.y - this.h/6);
+    ctx.lineTo(this.x + this.w/2, this.y + this.h/3);
+    ctx.lineTo(this.x,            this.y + this.h/2);
+    ctx.lineTo(this.x - this.w/2, this.y + this.h/3);
+    ctx.lineTo(this.x - this.w/2, this.y - this.h/6);
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // 코어
+    ctx.fillStyle = this.glow;
+    ctx.beginPath(); ctx.arc(this.x, this.y, 6 * pulse, 0, Math.PI*2); ctx.fill();
+
+    // HP 바
+    const bx = this.x - 44, by = this.y + this.h/2 + 8;
+    ctx.fillStyle = '#111830';
+    ctx.fillRect(bx, by, 88, 5);
+    const ratio = this.hp / this.maxHp;
+    ctx.fillStyle = ratio > 0.5 ? '#00d4ff' : '#ff3c6e';
+    ctx.shadowColor = ratio > 0.5 ? '#00d4ff' : '#ff3c6e';
+    ctx.shadowBlur = 6;
+    ctx.fillRect(bx, by, 88 * ratio, 5);
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#2a3a5a'; ctx.lineWidth = 1;
+    ctx.strokeRect(bx, by, 88, 5);
+
+    // 보스 라벨
+    ctx.fillStyle = '#ffffff44'; ctx.font = '9px "Share Tech Mono"'; ctx.textAlign = 'center';
+    ctx.fillText('BOSS ' + this.num, this.x, by + 16);
+    if (this.phase === 1) {
+      ctx.fillStyle = '#ff3c6e';
+      ctx.shadowColor = '#ff3c6e'; ctx.shadowBlur = 8;
+      ctx.font = 'bold 9px "Share Tech Mono"';
+      ctx.fillText('!! ENRAGE !!', this.x, this.y - this.h/2 - 8);
+      ctx.shadowBlur = 0;
+    }
+    ctx.textAlign = 'left';
+  }
+}
+
+// ── Player ──
+class Player {
+  constructor() {
+    this.x = W/2; this.y = H - 55;
+    this.w = 24; this.h = 24;
+    this.speed = 4;
+    this.shootCooldown = 0;
+    this.invincible = 0;
+    this.tf = 0;
+  }
+  update(bullets) {
+    if (keys['ArrowLeft'])  this.x -= this.speed;
+    if (keys['ArrowRight']) this.x += this.speed;
+    if (keys['ArrowUp'])    this.y -= this.speed;
+    if (keys['ArrowDown'])  this.y += this.speed;
+    this.x = Math.max(15, Math.min(W-15, this.x));
+    this.y = Math.max(40, Math.min(H-15, this.y));
+    if (this.shootCooldown > 0) this.shootCooldown--;
+    if (this.invincible > 0)    this.invincible--;
+    if (keys[' '] && this.shootCooldown === 0) {
+      bullets.push(new Bullet(this.x, this.y - 10));
+      this.shootCooldown = 12;
+    }
+    this.tf++;
+  }
+  draw() {
+    if (this.invincible > 0 && Math.floor(this.invincible / 6) % 2 === 0) return;
+    // 엔진 불꽃
+    const flicker = Math.sin(this.tf * 0.4) * 4;
+    ctx.shadowColor = '#ff8800';
+    ctx.shadowBlur  = 10;
+    ctx.fillStyle   = '#ff6600';
+    ctx.beginPath();
+    ctx.moveTo(this.x - 5, this.y + 10);
+    ctx.lineTo(this.x + 5, this.y + 10);
+    ctx.lineTo(this.x,     this.y + 18 + flicker);
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0;
+    // 기체
+    ctx.shadowColor = '#00d4ff';
+    ctx.shadowBlur  = 12;
+    ctx.fillStyle   = '#00d4ff';
+    ctx.beginPath();
+    ctx.moveTo(this.x,       this.y - 14);
+    ctx.lineTo(this.x - 12,  this.y + 11);
+    ctx.lineTo(this.x,       this.y +  5);
+    ctx.lineTo(this.x + 12,  this.y + 11);
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0;
+    // 코어
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(this.x, this.y - 2, 2.5, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+// ── Game ──
+class Game {
+  constructor(playerName) {
+    this.playerName = playerName;
+    this.score = 0; this.lives = 3; this.bombs = 3;
+    this.paused = false; this.running = true;
+    this.stageNum = 1;
+    this.normalKillCount = 0; this.normalKillTarget = 15;
+    this.player    = new Player();
+    this.bullets   = []; this.eBullets  = [];
+    this.enemies   = []; this.particles = [];
+    this.boss      = null;
+    this.stars     = Array.from({ length: 100 }, () => new Star(true));
+    this.enemySpawnTimer = 0;
+    this.bannerTimer = 100;
+    this._bannerText  = 'STAGE 1';
+    this._bannerColor = '#ffe566';
+    this._pHeld = false; this._zHeld = false;
+    this.rankingData = [];
+    this.updateHUD();
+    this.showRanking();
+  }
+
+  update() {
+    // P키: 항상 처리
+    if (keys['p'] || keys['P']) { if (!this._pHeld) { this.paused = !this.paused; this._pHeld = true; } }
+    else this._pHeld = false;
+
+    if (!this.running || this.paused) return;
+
+    if (keys['z'] || keys['Z']) { if (!this._zHeld) { this.useBomb(); this._zHeld = true; } }
+    else this._zHeld = false;
+
+    this.stars.forEach(s => s.update());
+    this.particles.forEach(p => p.update());
+    this.particles = this.particles.filter(p => !p.dead);
+
+    this.player.update(this.bullets);
+    this.bullets.forEach(b => b.update());
+    this.bullets = this.bullets.filter(b => !b.dead);
+
+    for (let i = this.eBullets.length - 1; i >= 0; i--) {
+      this.eBullets[i].update();
+      if (this.eBullets[i].dead) { this.eBullets.splice(i, 1); continue; }
+      if (this.player.invincible === 0 &&
+          rectHit(this.player.x, this.player.y, 22, 22,
+                  this.eBullets[i].x, this.eBullets[i].y, 8, 8)) {
+        this.eBullets.splice(i, 1);
+        this.onPlayerHit();
+        if (!this.running) return;
+      }
+    }
+
+    if (this.stageNum % 2 === 1) this.updateNormal();
+    else                          this.updateBoss();
+    if (this.bannerTimer > 0) this.bannerTimer--;
+  }
+
+  updateNormal() {
+    this.enemySpawnTimer--;
+    if (this.enemySpawnTimer <= 0) {
+      this.enemySpawnTimer = Math.max(18, 50 - this.stageNum * 3);
+      this.enemies.push(new Enemy(this.stageNum));
+    }
+    for (let i = this.enemies.length - 1; i >= 0; i--) {
+      const e = this.enemies[i];
+      e.update(this.bullets, this.eBullets);
+      if (this.player.invincible === 0 &&
+          rectHit(this.player.x, this.player.y, 22, 22, e.x, e.y, e.w, e.h)) {
+        this.enemies.splice(i, 1);
+        this.onPlayerHit();
+        if (!this.running) return;
+        continue;
+      }
+      if (e.dead) this.enemies.splice(i, 1);
+    }
+    if (this.normalKillCount >= this.normalKillTarget) this.goNextStage();
+  }
+
+  updateBoss() {
+    if (!this.boss) return;
+    this.boss.update(this.bullets, this.eBullets);
+    if (this.player.invincible === 0 &&
+        rectHit(this.player.x, this.player.y, 22, 22,
+                this.boss.x, this.boss.y, this.boss.w, this.boss.h)) {
+      this.onPlayerHit();
+      if (!this.running) return;
+    }
+    if (this.boss.dead) {
+      for (let p = 0; p < 50; p++)
+        this.particles.push(new Particle(this.boss.x + rnd(-40,40), this.boss.y + rnd(-20,20), this.boss.glow));
+      this.score += 2000 * Math.floor(this.stageNum / 2);
+      this.boss = null;
+      this.updateHUD();
+      if (this.stageNum >= 6) this.showClear();
+      else this.goNextStage();
+    }
+  }
+
+  goNextStage() {
+    this.stageNum++;
+    this.enemies = []; this.eBullets = [];
+    this.normalKillCount = 0;
+    this.normalKillTarget = 15 + this.stageNum * 3;
+    this.enemySpawnTimer = 0;
+    if (this.stageNum % 2 === 0) {
+      const n = this.stageNum / 2;
+      this.boss = new Boss(n);
+      this.showBanner('BOSS ' + n, '#ff3c6e');
+    } else {
+      this.showBanner('STAGE ' + this.stageNum, '#ffe566');
+    }
+    this.updateHUD();
+  }
+
+  onPlayerHit() {
+    this.lives--;
+    this.player.invincible = 110;
+    for (let p = 0; p < 14; p++) this.particles.push(new Particle(this.player.x, this.player.y, '#00d4ff'));
+    this.updateHUD();
+    if (this.lives <= 0) this.showGameOver();
+  }
+
+  useBomb() {
+    if (this.bombs <= 0) return;
+    this.bombs--;
+    this.enemies.forEach(e => {
+      for (let p = 0; p < 8; p++) this.particles.push(new Particle(e.x, e.y, '#ffe566'));
+      this.score += e.score;
+    });
+    this.enemies = []; this.eBullets = [];
+    if (this.boss) this.boss.hp = Math.max(1, this.boss.hp - 10);
+    this.updateHUD();
+  }
+
+  draw() {
+    ctx.fillStyle = '#04060f';
+    ctx.fillRect(0, 0, W, H);
+
+    // 미묘한 스캔라인 효과
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 2);
+
+    this.stars.forEach(s => s.draw());
+    this.particles.forEach(p => p.draw());
+    this.enemies.forEach(e => e.draw());
+    if (this.boss) this.boss.draw();
+    this.bullets.forEach(b => b.draw());
+    this.eBullets.forEach(b => b.draw());
+    this.player.draw();
+
+    // 배너
+    if (this.bannerTimer > 0) {
+      const a = Math.min(1, this.bannerTimer / 20);
+      ctx.globalAlpha = a;
+      ctx.shadowColor = this._bannerColor;
+      ctx.shadowBlur  = 30;
+      ctx.fillStyle   = this._bannerColor;
+      ctx.font        = 'bold 700 30px "Orbitron", sans-serif';
+      ctx.textAlign   = 'center';
+      ctx.fillText(this._bannerText, W/2, H/2 - 16);
+      ctx.shadowBlur  = 0;
+      ctx.textAlign   = 'left';
+      ctx.globalAlpha = 1;
+    }
+
+    // 일시정지
+    if (this.paused) {
+      ctx.fillStyle = 'rgba(4,6,15,0.7)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.shadowColor = '#00d4ff'; ctx.shadowBlur = 20;
+      ctx.fillStyle = '#00d4ff';
+      ctx.font = '700 26px "Orbitron", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PAUSED', W/2, H/2 - 10);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#4a6080';
+      ctx.font = '11px "Share Tech Mono"';
+      ctx.fillText('P  TO  RESUME', W/2, H/2 + 16);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  showBanner(text, color) {
+    this._bannerText  = text;
+    this._bannerColor = color;
+    this.bannerTimer  = 110;
+  }
+
+  updateHUD() {
+    document.getElementById('ui_score').textContent = this.score.toLocaleString();
+    document.getElementById('ui_stage').textContent = this.stageNum;
+
+    // 목숨
+    const livesEl = document.getElementById('ui_lives');
+    livesEl.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+      const s = document.createElement('span');
+      s.className = 'heart' + (i < this.lives ? '' : ' empty');
+      s.textContent = '♥';
+      livesEl.appendChild(s);
+    }
+    // 폭탄
+    const bombsEl = document.getElementById('ui_bombs');
+    bombsEl.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+      const s = document.createElement('span');
+      s.className = 'bomb-ic' + (i < this.bombs ? '' : ' empty');
+      s.textContent = '◆';
+      bombsEl.appendChild(s);
+    }
+    // 진행바
+    const bar = document.getElementById('ui_progbar');
+    if (this.stageNum % 2 === 1) {
+      const pct = Math.min(100, (this.normalKillCount / this.normalKillTarget) * 100);
+      bar.style.width = pct + '%';
+      bar.className   = 'prog-fill';
+      document.getElementById('ui_prog_label').textContent = 'ENEMIES';
+      document.getElementById('ui_prog_txt').textContent   = this.normalKillCount + ' / ' + this.normalKillTarget;
+    } else {
+      const pct = this.boss ? Math.min(100, ((this.boss.maxHp - this.boss.hp) / this.boss.maxHp) * 100) : 100;
+      bar.style.width = pct + '%';
+      bar.className   = 'prog-fill boss';
+      document.getElementById('ui_prog_label').textContent = 'BOSS HP';
+      document.getElementById('ui_prog_txt').textContent   = this.boss ? this.boss.hp + ' / ' + this.boss.maxHp : 'DEAD';
+    }
+  }
+
+  showRanking() {
+    const list = [...this.rankingData, { name: this.playerName, score: this.score, isMe: true }]
+      .sort((a, b) => b.score - a.score);
+    const medals = ['🥇','🥈','🥉'];
+    const el = document.getElementById('rankList');
+    if (list.length === 0) {
+      el.innerHTML = '<div id="rankEmpty">— no data —</div>';
+      return;
+    }
+    el.innerHTML = list.slice(0, 6).map((r, i) =>
+      `<div class="rank-row${r.isMe ? ' me' : ''}">
+        <span class="rank-pos">${medals[i] ?? (i+1)}</span>
+        <span class="rank-name">${r.name}</span>
+        <span class="rank-score">${r.score.toLocaleString()}</span>
+      </div>`
+    ).join('');
+  }
+
+  setOverlay(html) {
+    const ov = document.getElementById('overlay');
+    if (ov) { ov.innerHTML = html; ov.style.display = 'flex'; }
+  }
+
+  showGameOver() {
+    this.running = false;
+    const list = [...this.rankingData, { name: this.playerName, score: this.score, isMe: true }]
+      .sort((a, b) => b.score - a.score);
+    const myRank = list.findIndex(r => r.isMe) + 1;
+    this.setOverlay(`
+      <div class="ov-result" style="color:#ff3c6e;text-shadow:0 0 30px rgba(255,60,110,0.5)">GAME OVER</div>
+      <div class="ov-score-big">${this.score.toLocaleString()}</div>
+      <div class="ov-rank-txt">RANK &nbsp; #${myRank}</div>
+      <button id="retryBtn" class="ov-btn ov-btn-red">RETRY</button>
+    `);
+  }
+
+  showClear() {
+    this.running = false;
+    this.setOverlay(`
+      <div class="ov-result" style="color:#00d4ff;text-shadow:0 0 30px rgba(0,212,255,0.5)">CLEARED</div>
+      <div style="font-size:11px;letter-spacing:3px;color:#4a6080;margin-bottom:4px">ALL BOSSES DEFEATED</div>
+      <div class="ov-score-big">${this.score.toLocaleString()}</div>
+      <div class="ov-rank-txt" style="margin-bottom:20px">FINAL SCORE</div>
+      <button id="retryBtn" class="ov-btn ov-btn-cyan">PLAY AGAIN</button>
+    `);
+  }
+}
+
+// ── 루프 ──
+let game, animId;
+
+function startGame(name) {
+  cancelAnimationFrame(animId);
+  document.getElementById('overlay').style.display = 'none';
+  game = new Game(name || 'PLAYER');
+  function loop() { game.update(); game.draw(); animId = requestAnimationFrame(loop); }
+  animId = requestAnimationFrame(loop);
+}
+
+// ── 이벤트 위임 ──
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target.id === 'startBtn') {
+    const inp = document.getElementById('nameInp');
+    startGame((inp ? inp.value.trim() : '') || 'PLAYER');
+  }
+  if (e.target.id === 'retryBtn') {
+    startGame(game ? game.playerName : 'PLAYER');
+  }
+});
+document.getElementById('overlay').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'nameInp')
+    startGame(e.target.value.trim() || 'PLAYER');
+});
+</script>
+</body>
+</html>
