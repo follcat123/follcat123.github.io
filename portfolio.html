@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — 최수호</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a24;
+    --surface: #1e1e2a;
+    --surface2: #252535;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --accent: #7c6aff;
+    --accent2: #a78bfa;
+    --accent3: #38d9a9;
+    --text: #e8e8f0;
+    --text2: #9090a8;
+    --text3: #5a5a70;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.5;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 0 clamp(1.5rem, 5vw, 4rem);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,10,15,0.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    transition: border-color 0.3s;
+  }
+
+  .nav-logo {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+  }
+  .nav-logo span { color: var(--text2); }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text2);
+    text-decoration: none;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent3);
+    box-shadow: 0 0 8px var(--accent3);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    padding: clamp(5rem,12vw,8rem) clamp(1.5rem,5vw,4rem) 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,106,255,0.12) 0%, transparent 70%);
+    top: -100px; left: -100px;
+    pointer-events: none;
+    animation: glow-float 8s ease-in-out infinite;
+  }
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56,217,169,0.08) 0%, transparent 70%);
+    bottom: 0; right: -50px;
+    pointer-events: none;
+    animation: glow-float 10s ease-in-out infinite reverse;
+  }
+  @keyframes glow-float {
+    0%,100% { transform: translate(0,0); }
+    50% { transform: translate(30px, -20px); }
+  }
+
+  .hero-left { position: relative; z-index: 1; }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent3);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fade-up 0.8s 0.2s forwards;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--accent3);
+  }
+
+  h1 {
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fade-up 0.8s 0.4s forwards;
+  }
+  h1 .name-line {
+    display: block;
+    background: linear-gradient(135deg, var(--text) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .typing-wrap {
+    font-family: var(--font-mono);
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    min-height: 1.6em;
+    opacity: 0;
+    animation: fade-up 0.8s 0.6s forwards;
+  }
+  .typing-cursor {
+    display: inline-block;
+    width: 2px; height: 1.1em;
+    background: var(--accent);
+    vertical-align: text-bottom;
+    margin-left: 2px;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .hero-desc {
+    color: var(--text2);
+    font-size: 1rem;
+    line-height: 1.8;
+    max-width: 440px;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fade-up 0.8s 0.8s forwards;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fade-up 0.8s 1s forwards;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.75rem 1.75rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 20px rgba(124,106,255,0.3);
+  }
+  .btn-primary:hover {
+    background: var(--accent2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 24px rgba(124,106,255,0.4);
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.75rem 1.75rem;
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--text);
+    transform: translateY(-2px);
+  }
+
+  .hero-right {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    animation: fade-left 1s 0.6s forwards;
+  }
+
+  .hero-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    overflow: hidden;
+    font-family: var(--font-mono);
+  }
+  .card-topbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #28c840; }
+  .card-title { font-size: 11px; color: var(--text3); margin-left: auto; margin-right: auto; }
+  .card-body { padding: 20px; font-size: 12px; line-height: 2; }
+  .c-comment { color: var(--text3); }
+  .c-key { color: #e06c75; }
+  .c-str { color: var(--accent3); }
+  .c-num { color: #d19a66; }
+  .c-brace { color: var(--text2); }
+  .c-prop { color: var(--accent2); }
+
+  /* ── SECTION COMMON ── */
+  section { padding: clamp(5rem, 10vw, 8rem) clamp(1.5rem, 5vw, 4rem); }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 60px;
+    height: 1px;
+    background: var(--border2);
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  /* ── ABOUT ── */
+  #about { background: var(--bg2); }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+    margin-top: 3.5rem;
+  }
+
+  .about-text p {
+    color: var(--text2);
+    font-size: 1rem;
+    line-height: 1.9;
+    margin-bottom: 1.2rem;
+  }
+  .about-text p strong {
+    color: var(--accent2);
+    font-weight: 600;
+  }
+
+  .quote-block {
+    margin-top: 2rem;
+    padding: 1.2rem 1.5rem;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 0 8px 8px 0;
+  }
+  .quote-block p {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.7;
+    margin: 0 !important;
+  }
+  .quote-block small {
+    display: block;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+  }
+
+  .skills-wrap h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    font-family: var(--font-mono);
+  }
+
+  .skill-group { margin-bottom: 2rem; }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .skill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text2);
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .skill-tag:hover {
+    border-color: var(--accent);
+    color: var(--text);
+    transform: translateY(-2px);
+  }
+  .skill-tag .dot-skill {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+  }
+
+  /* ── PROJECTS ── */
+  #projects { background: var(--bg); }
+
+  .projects-filter {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 2.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .filter-btn {
+    padding: 5px 16px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: 99px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: pointer;
+    position: relative;
+  }
+  .project-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-6px);
+  }
+
+  .project-thumb {
+    height: 180px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-thumb-bg {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    transition: transform 0.4s;
+  }
+  .project-card:hover .project-thumb-bg { transform: scale(1.05); }
+
+  .project-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,10,15,0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .project-card:hover .project-overlay { opacity: 1; }
+
+  .overlay-btn {
+    padding: 8px 18px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: transform 0.2s;
+  }
+  .overlay-btn:hover { transform: translateY(-2px); }
+  .overlay-btn.ghost {
+    border: 1px solid var(--border2);
+    color: var(--text2);
+  }
+  .overlay-btn.solid {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+  }
+
+  .project-body { padding: 1.2rem; }
+
+  .project-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .project-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.06em;
+  }
+  .tag-react { background: rgba(97,218,251,0.1); color: #61dafb; }
+  .tag-js { background: rgba(247,223,30,0.1); color: #f7df1e; }
+  .tag-css { background: rgba(167,139,250,0.1); color: var(--accent2); }
+  .tag-ts { background: rgba(49,120,198,0.15); color: #3178c6; }
+  .tag-api { background: rgba(56,217,169,0.1); color: var(--accent3); }
+
+  .project-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .project-desc {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem);
+  }
+
+  .footer-inner {
+    max-width: 600px;
+  }
+
+  .footer-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent3);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .footer-title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .footer-title span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .footer-sub {
+    color: var(--text2);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 3rem;
+  }
+
+  .social-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text2);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .social-btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+    transform: translateY(-2px);
+  }
+  .social-btn svg { width: 14px; height: 14px; fill: currentColor; }
+
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-bottom p {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-left {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── LOCKED SECTIONS ── */
+  .locked-sections {
+    display: none;
+  }
+  .locked-sections.unlocked {
+    display: block;
+  }
+
+  /* ── PHONE POPUP ── */
+  .popup-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .popup-overlay.show {
+    display: flex;
+  }
+  .popup-box {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 2rem 2.5rem;
+    text-align: center;
+    max-width: 320px;
+    width: 90%;
+    animation: popup-in 0.3s ease;
+  }
+  @keyframes popup-in {
+    from { opacity: 0; transform: scale(0.9) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .popup-icon {
+    font-size: 2rem;
+    margin-bottom: 0.8rem;
+  }
+  .popup-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent3);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .popup-number {
+    font-family: var(--font-mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.05em;
+    margin-bottom: 1.5rem;
+  }
+  .popup-close {
+    padding: 8px 24px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .popup-close:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    #hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">dev<span>.portfolio</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-dot" title="Available for work"></div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="hero-left">
+    <div class="hero-tag">소프트웨어 개발자</div>
+    <h1>
+      안녕하세요,<br>
+      <span class="name-line">저는 최수호입니다</span>
+    </h1>
+    <div class="typing-wrap">
+      &gt;&nbsp;<span id="typing-text"></span><span class="typing-cursor"></span>
+    </div>
+    <p class="hero-desc">
+      유저 친화적인 시스템을 설계하는 소프트웨어 개발자입니다.
+      깔끔한 코드와 감각적인 인터페이스로 아이디어를 현실로 만듭니다.
+    </p>
+    <div class="hero-cta">
+      <button onclick="unlockSections()" class="btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        프로젝트 보기
+      </button>
+      <button onclick="showPopup()" class="btn-outline">연락하기</button>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-card">
+      <div class="card-topbar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="card-title">about.json</span>
+      </div>
+      <div class="card-body">
+        <span class="c-brace">{</span><br>
+        &nbsp;&nbsp;<span class="c-prop">"name"</span><span class="c-brace">:</span> <span class="c-str">"최수호"</span>,<br>
+        &nbsp;&nbsp;<span class="c-prop">"role"</span><span class="c-brace">:</span> <span class="c-str">"Software Developer"</span>,<br>
+        &nbsp;&nbsp;<span class="c-prop">"location"</span><span class="c-brace">:</span> <span class="c-str">"Seoul, Korea 🇰🇷"</span>,<br>
+        &nbsp;&nbsp;<span class="c-prop">"experience"</span><span class="c-brace">:</span> <span class="c-num">2</span>,<br>
+        &nbsp;&nbsp;<span class="c-prop">"stack"</span><span class="c-brace">:</span> [<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="c-str">"React"</span>, <span class="c-str">"TypeScript"</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="c-str">"Next.js"</span>, <span class="c-str">"CSS"</span><br>
+        &nbsp;&nbsp;],<br>
+        &nbsp;&nbsp;<span class="c-prop">"available"</span><span class="c-brace">:</span> <span class="c-key">true</span><br>
+        <span class="c-brace">}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INFO POPUP (이메일 / 깃허브) -->
+<div class="popup-overlay" id="infoPopup" onclick="if(event.target===this)closeInfoPopup()">
+  <div class="popup-box">
+    <div class="popup-icon" id="infoPopupIcon"></div>
+    <div class="popup-label" id="infoPopupLabel"></div>
+    <div class="popup-number" id="infoPopupValue" style="font-size:1rem; word-break:break-all;"></div>
+    <div style="display:flex; gap:8px; justify-content:center; margin-top:0.5rem;">
+      <a id="infoPopupLink" href="#" target="_blank" rel="noopener" class="btn-primary" style="font-size:11px; padding:8px 18px;">바로가기 ↗</a>
+      <button class="popup-close" onclick="closeInfoPopup()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- PHONE POPUP -->
+<div class="popup-overlay" id="phonePopup" onclick="if(event.target===this)closePopup()">
+  <div class="popup-box">
+    <div class="popup-icon">📞</div>
+    <div class="popup-label">연락처</div>
+    <div class="popup-number">010-7541-8345</div>
+    <button class="popup-close" onclick="closePopup()">닫기</button>
+  </div>
+</div>
+
+<!-- ABOUT / PROJECTS / FOOTER (잠김 → 프로젝트 보기 클릭 시 해제) -->
+<div class="locked-sections" id="lockedSections">
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label reveal">01 — About</div>
+  <h2 class="section-title reveal reveal-delay-1">저는 이런 개발자입니다</h2>
+
+  <div class="about-grid">
+    <div class="about-text reveal reveal-delay-2">
+      <p>
+        문제를 마주했을 때 <strong>빠르게 구조를 파악하고 원인을 추적</strong>하는 것이
+        저의 강점입니다. 단순히 작동하는 코드가 아니라, 왜 그렇게 동작하는지를
+        끝까지 파고드는 분석적 사고방식을 가지고 있습니다.
+      </p>
+      <p>
+        팀 프로젝트에서는 자연스럽게 <strong>방향을 제시하고 흐름을 이끄는 역할</strong>을
+        맡아왔습니다. 의견 충돌이 있을 때도 각자의 입장을 정리해 합의점을 찾고,
+        팀 전체가 같은 목표를 향해 나아갈 수 있도록 조율하는 것을 즐깁니다.
+      </p>
+
+      <div class="quote-block">
+        <p>"위대한 일은 한 번에 이루어지는 것이 아니라,<br>작은 일들이 연속으로 이어질 때 완성된다."</p>
+        <small>— Vincent van Gogh</small>
+      </div>
+    </div>
+
+    <div class="skills-wrap">
+      <div class="skill-group reveal reveal-delay-2">
+        <h3>Core</h3>
+        <div class="skill-tags">
+          <span class="skill-tag"><span class="dot-skill" style="background:#f7df1e"></span>JavaScript</span>
+          <span class="skill-tag"><span class="dot-skill" style="background:#3178c6"></span>TypeScript</span>
+          <span class="skill-tag"><span class="dot-skill" style="background:#e34c26"></span>HTML5</span>
+          <span class="skill-tag"><span class="dot-skill" style="background:#264de4"></span>CSS3</span>
+        </div>
+      </div>
+      <div class="skill-group reveal reveal-delay-3">
+        <h3>Framework</h3>
+        <div class="skill-tags">
+          <span class="skill-tag"><span class="dot-skill" style="background:#61dafb"></span>React</span>
+          <span class="skill-tag"><span class="dot-skill" style="background:#ffffff"></span>Next.js</span>
+        </div>
+      </div>
+      <div class="skill-group reveal reveal-delay-4">
+        <h3>Tools</h3>
+        <div class="skill-tags">
+          <span class="skill-tag"><span class="dot-skill" style="background:#f05032"></span>Git</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label reveal">02 — Projects</div>
+  <h2 class="section-title reveal reveal-delay-1">직접 만든 것들</h2>
+
+  <div class="projects-filter reveal reveal-delay-2">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="react">React</button>
+    <button class="filter-btn" data-filter="js">JavaScript</button>
+    <button class="filter-btn" data-filter="css">CSS</button>
+  </div>
+
+  <div class="projects-grid">
+    <div class="project-card reveal" data-tags="js,css">
+      <div class="project-thumb">
+        <div class="project-thumb-bg" style="background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 100%);">
+          🎮
+        </div>
+        <div class="project-overlay">
+          <a href="#" class="overlay-btn ghost">GitHub</a>
+          <a href="#" class="overlay-btn solid">Live ↗</a>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-tags">
+          <span class="project-tag tag-js">JavaScript</span>
+          <span class="project-tag tag-css">CSS</span>
+        </div>
+        <div class="project-name">슈팅 게임</div>
+        <p class="project-desc">Vanilla JS로 제작한 브라우저 슈팅 게임. 적 패턴과 점수 시스템 구현.</p>
+      </div>
+    </div>
+
+    <div class="project-card reveal reveal-delay-1" data-tags="react,ts,api">
+      <div class="project-thumb">
+        <div class="project-thumb-bg" style="background: linear-gradient(135deg, #1a0e33 0%, #2d1b4e 100%);">
+          📅
+        </div>
+        <div class="project-overlay">
+          <a href="#" class="overlay-btn ghost">GitHub</a>
+          <a href="#" class="overlay-btn solid">Live ↗</a>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-tags">
+          <span class="project-tag tag-react">React</span>
+          <span class="project-tag tag-ts">TypeScript</span>
+          <span class="project-tag tag-api">REST API</span>
+        </div>
+        <div class="project-name">스케줄 공유 앱</div>
+        <p class="project-desc">인스타그램처럼 나의 일정을 피드 형태로 공유할 수 있는 SNS형 스케줄 관리 앱.</p>
+      </div>
+    </div>
+
+    <div class="project-card reveal reveal-delay-2" data-tags="js,css">
+      <div class="project-thumb">
+        <div class="project-thumb-bg" style="background: linear-gradient(135deg, #0d1f0d 0%, #0a2e1a 100%);">
+          🌐
+        </div>
+        <div class="project-overlay">
+          <a href="#" class="overlay-btn ghost">GitHub</a>
+          <a href="#" class="overlay-btn solid">Live ↗</a>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-tags">
+          <span class="project-tag tag-js">JavaScript</span>
+          <span class="project-tag tag-css">CSS</span>
+        </div>
+        <div class="project-name">포트폴리오 사이트</div>
+        <p class="project-desc">지금 보고 계신 이 사이트. 순수 HTML · CSS · JS로 제작한 개인 포트폴리오.</p>
+      </div>
+    </div>
+
+    <div class="project-card reveal reveal-delay-3" data-tags="react,api">
+      <div class="project-thumb">
+        <div class="project-thumb-bg" style="background: linear-gradient(135deg, #0d1a2e 0%, #1a0e2e 100%);">
+          🤖
+        </div>
+        <div class="project-overlay">
+          <a href="#" class="overlay-btn ghost">GitHub</a>
+          <a href="#" class="overlay-btn solid">기획중</a>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-tags">
+          <span class="project-tag tag-react">React</span>
+          <span class="project-tag tag-api">AI</span>
+          <span class="project-tag" style="background:rgba(255,200,100,0.1);color:#ffc864;">기획중</span>
+        </div>
+        <div class="project-name">AI 즉흥서사 사이트</div>
+        <p class="project-desc">AI가 실시간으로 즉흥 서사를 생성하는 인터랙티브 스토리텔링 앱. 현재 기획 단계.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER / CONTACT -->
+<footer id="contact">
+  <div class="footer-inner">
+    <div class="footer-eyebrow reveal">03 — Contact</div>
+    <h2 class="footer-title reveal reveal-delay-1">
+      같이<br><span>만들어봐요</span>
+    </h2>
+    <p class="footer-sub reveal reveal-delay-2">
+      프로젝트 협업이나 피드백은 언제든지 환영합니다.<br>
+      메일이나 GitHub으로 연락 주세요.
+    </p>
+    <div class="footer-links reveal reveal-delay-3">
+      <button onclick="showInfoPopup('email')" class="social-btn">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        Email
+      </button>
+      <button onclick="showInfoPopup('github')" class="social-btn">
+        <svg viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub
+      </button>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2025 최수호. Crafted with ☕ in Seoul.</p>
+      <p>Built with HTML · CSS · JavaScript</p>
+    </div>
+  </div>
+</footer>
+
+</div><!-- /locked-sections -->
+
+<script>
+  // ── 타이핑 효과 (Software Developer 하나만, 반복)
+  const phrase = 'Software Developer';
+  let ci = 0, deleting = false;
+  const el = document.getElementById('typing-text');
+
+  function type() {
+    if (!deleting) {
+      el.textContent = phrase.slice(0, ci + 1);
+      ci++;
+      if (ci === phrase.length) {
+        deleting = true;
+        setTimeout(type, 2200);
+        return;
+      }
+    } else {
+      el.textContent = phrase.slice(0, ci - 1);
+      ci--;
+      if (ci === 0) {
+        deleting = false;
+      }
+    }
+    setTimeout(type, deleting ? 55 : 110);
+  }
+  type();
+
+  // ── 섹션 잠금 해제
+  function unlockSections() {
+    const locked = document.getElementById('lockedSections');
+    locked.classList.add('unlocked');
+    setTimeout(() => {
+      document.getElementById('about').scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  }
+
+  // ── 이메일 / 깃허브 팝업
+  const infoData = {
+    email: { icon: '✉️', label: '이메일', value: 'follcat123@gmail.com', link: null },
+    github: { icon: '🐙', label: 'GitHub', value: 'github.com/follcat123/infer', link: 'https://github.com/follcat123/infer' }
+  };
+  function showInfoPopup(type) {
+    const d = infoData[type];
+    document.getElementById('infoPopupIcon').textContent = d.icon;
+    document.getElementById('infoPopupLabel').textContent = d.label;
+    document.getElementById('infoPopupValue').textContent = d.value;
+    const linkBtn = document.getElementById('infoPopupLink');
+    if (d.link) {
+      linkBtn.href = d.link;
+      linkBtn.style.display = 'inline-flex';
+    } else {
+      linkBtn.style.display = 'none';
+    }
+    document.getElementById('infoPopup').classList.add('show');
+  }
+  function closeInfoPopup() {
+    document.getElementById('infoPopup').classList.remove('show');
+  }
+
+  // ── 연락처 팝업
+  function showPopup() {
+    document.getElementById('phonePopup').classList.add('show');
+  }
+  function closePopup() {
+    document.getElementById('phonePopup').classList.remove('show');
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closePopup(); closeInfoPopup(); }
+  });
+
+  // ── Intersection Observer (스크롤 reveal)
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // ── 프로젝트 필터
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.project-card');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      cards.forEach(card => {
+        const tags = card.dataset.tags || '';
+        if (filter === 'all' || tags.includes(filter)) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // ── 네비 스크롤 시 배경 진하게
+  const navEl = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    navEl.style.borderBottomColor = window.scrollY > 40
+      ? 'rgba(255,255,255,0.12)'
+      : 'rgba(255,255,255,0.07)';
+  });
+</script>
+</body>
+</html>

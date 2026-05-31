@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>루틴북 — 나만의 하루를 설계하다</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=DM+Mono:wght@400;500&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --surface2: #1f1f1f;
+    --border: #2a2a2a;
+    --accent: #c8f03e;
+    --accent2: #f0c83e;
+    --text: #e8e8e0;
+    --muted: #888880;
+    --danger: #f04e4e;
+    --tag-colors: #c8f03e, #f0c83e, #4ec8f0, #f04eb8, #f08e4e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Gowun Dodum', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── 헤더 ── */
+  header {
+    padding: 2rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(14,14,14,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .btn {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+    padding: 0.6rem 1.25rem;
+    border-radius: 4px;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0e0e0e;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover {
+    background: #d8ff44;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(200,240,62,0.3);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    color: var(--text);
+    border-color: var(--muted);
+  }
+
+  /* ── 히어로 ── */
+  .hero {
+    padding: 5rem 3rem 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    border: 1px solid rgba(200,240,62,0.3);
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .hero h1 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 480px;
+    line-height: 1.8;
+  }
+
+  /* ── 카드 그리드 ── */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 3rem 5rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  .section-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+  }
+
+  .count-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+  }
+
+  /* ── 루틴 카드 ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.2s;
+    cursor: pointer;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:hover {
+    border-color: rgba(200,240,62,0.4);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  .card-header {
+    padding: 1.25rem 1.4rem 1rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .card-meta {
+    flex: 1;
+  }
+
+  .card-category {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .card-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .card-emoji {
+    font-size: 2rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .card-stats {
+    padding: 0 1.4rem 1rem;
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+
+  .tasks-preview {
+    padding: 0 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .task-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface2);
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+  }
+
+  .task-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent2);
+    flex-shrink: 0;
+    width: 52px;
+  }
+
+  .task-name {
+    color: var(--text);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .task-chip.more {
+    justify-content: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-family: 'DM Mono', monospace;
+    cursor: pointer;
+    border-style: dashed;
+  }
+
+  .task-chip.more:hover {
+    color: var(--accent);
+    border-color: rgba(200,240,62,0.4);
+  }
+
+  .card-footer {
+    padding: 0.9rem 1.4rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .icon-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 4px;
+    padding: 0.35rem 0.65rem;
+    cursor: pointer;
+    font-size: 0.82rem;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .icon-btn:hover {
+    color: var(--text);
+    border-color: var(--muted);
+  }
+
+  .icon-btn.delete:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+
+  .author-tag {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── 모달 ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+
+  .modal-header {
+    padding: 1.5rem 1.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 1;
+  }
+
+  .modal-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.2rem;
+  }
+
+  .close-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 1.3rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0.25rem;
+    transition: color 0.15s;
+  }
+
+  .close-btn:hover { color: var(--text); }
+
+  .modal-body {
+    padding: 1.5rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .field label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .field input, .field select, .field textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.7rem 0.9rem;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: rgba(200,240,62,0.5);
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 70px;
+  }
+
+  .field select option {
+    background: var(--surface2);
+  }
+
+  /* 태스크 편집 */
+  .tasks-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .task-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    animation: fadeUp 0.2s ease;
+  }
+
+  .task-row input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.6rem 0.8rem;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .task-row input:focus {
+    border-color: rgba(200,240,62,0.5);
+  }
+
+  .task-row .time-input { width: 90px; flex-shrink: 0; }
+  .task-row .name-input { flex: 1; }
+
+  .remove-task {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 4px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .remove-task:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+
+  .add-task-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 5px;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.82rem;
+    transition: all 0.15s;
+  }
+
+  .add-task-btn:hover {
+    color: var(--accent);
+    border-color: rgba(200,240,62,0.4);
+  }
+
+  .modal-footer {
+    padding: 1rem 1.75rem 1.5rem;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── 상세 모달 ── */
+  .detail-tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .detail-task {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--surface2);
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    align-items: center;
+  }
+
+  .detail-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+    text-align: center;
+  }
+
+  .detail-name {
+    font-size: 0.9rem;
+  }
+
+  .timeline-bar {
+    position: relative;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0.5rem 0 1.5rem;
+    overflow: hidden;
+  }
+
+  .timeline-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    animation: grow 0.8s ease forwards;
+  }
+
+  @keyframes grow {
+    from { width: 0; }
+  }
+
+  /* ── 빈 상태 ── */
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 5rem 2rem;
+    color: var(--muted);
+  }
+
+  .empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .empty-state h3 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.2rem;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  /* ── 토스트 ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 0.9rem 1.4rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    z-index: 300;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* 스크롤바 */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    루틴북
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-primary" onclick="openCreateModal()">+ 새 루틴 만들기</button>
+  </div>
+</header>
+
+<!-- 히어로 -->
+<div class="hero">
+  <div class="hero-tag">✦ Routine Book</div>
+  <h1>당신의 하루를<br><em>설계</em>하세요</h1>
+  <p>시간 단위로 루틴을 정리하고, 나만의 패턴을 만들어보세요. 좋은 하루는 좋은 루틴에서 시작됩니다.</p>
+</div>
+
+<!-- 루틴 그리드 -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">저장된 루틴</h2>
+    <span class="count-badge" id="countBadge">0개</span>
+  </div>
+  <div class="grid" id="routineGrid"></div>
+</div>
+
+<!-- 생성/편집 모달 -->
+<div class="modal-overlay" id="createModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">새 루틴 만들기</span>
+      <button class="close-btn" onclick="closeCreateModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>루틴 이름</label>
+        <input type="text" id="routineName" placeholder="예) 아침 기상 루틴" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        <div class="field">
+          <label>카테고리</label>
+          <select id="routineCategory">
+            <option value="아침">🌅 아침</option>
+            <option value="오전">☀️ 오전</option>
+            <option value="오후">🌤 오후</option>
+            <option value="저녁">🌆 저녁</option>
+            <option value="밤">🌙 밤</option>
+            <option value="운동">💪 운동</option>
+            <option value="공부">📚 공부</option>
+            <option value="업무">💼 업무</option>
+            <option value="기타">✨ 기타</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>이모지</label>
+          <input type="text" id="routineEmoji" placeholder="🌿" maxlength="4" />
+        </div>
+      </div>
+      <div class="field">
+        <label>작성자 (선택)</label>
+        <input type="text" id="routineAuthor" placeholder="@닉네임" />
+      </div>
+      <div class="field">
+        <label>태스크 목록</label>
+        <div class="tasks-editor" id="tasksEditor"></div>
+        <button class="add-task-btn" onclick="addTaskRow()">＋ 항목 추가</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeCreateModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveRoutine()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 상세 보기 모달 -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="detailTitle">—</span>
+      <button class="close-btn" onclick="closeDetailModal()">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeDetailModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast">
+  <span id="toastMsg">저장됐어요 ✓</span>
+</div>
+
+<script>
+// ──────────────────────────────────
+//  데이터
+// ──────────────────────────────────
+let routines = [];
+let editingId = null;
+
+const SAMPLE = [
+  {
+    id: 'sample-1',
+    name: '5시 기상 모닝 루틴',
+    category: '아침',
+    emoji: '🌅',
+    author: '@earlybird',
+    tasks: [
+      { time: '05:00', name: '기상 & 물 한 잔 마시기' },
+      { time: '05:10', name: '스트레칭 10분' },
+      { time: '05:20', name: '명상 / 저널링 15분' },
+      { time: '05:35', name: '가벼운 조깅 30분' },
+      { time: '06:10', name: '샤워 & 씻기' },
+      { time: '06:30', name: '건강한 아침 식사' },
+      { time: '07:00', name: '독서 30분' },
+      { time: '07:30', name: '하루 계획 세우기' },
+    ]
+  },
+  {
+    id: 'sample-2',
+    name: '집중 공부 루틴',
+    category: '공부',
+    emoji: '📚',
+    author: '@studyhard',
+    tasks: [
+      { time: '09:00', name: '책상 정리 & 준비' },
+      { time: '09:05', name: '뽀모도로 1세트 — 핵심 개념 공부 (25분)' },
+      { time: '09:30', name: '짧은 휴식 (5분)' },
+      { time: '09:35', name: '뽀모도로 2세트 — 문제 풀기 (25분)' },
+      { time: '10:00', name: '짧은 휴식 (5분)' },
+      { time: '10:05', name: '뽀모도로 3세트 — 오답 정리 (25분)' },
+      { time: '10:30', name: '긴 휴식 & 간식 (15분)' },
+      { time: '10:45', name: '복습 & 요약 노트 작성' },
+    ]
+  },
+  {
+    id: 'sample-3',
+    name: '저녁 리커버리 루틴',
+    category: '밤',
+    emoji: '🌙',
+    author: '@goodnight',
+    tasks: [
+      { time: '21:00', name: '저녁 산책 20분' },
+      { time: '21:20', name: '가벼운 스트레칭 & 요가' },
+      { time: '21:45', name: '따뜻한 샤워' },
+      { time: '22:00', name: '내일 할 일 미리 써두기' },
+      { time: '22:15', name: '독서 (종이책 권장)' },
+      { time: '22:50', name: '휴대폰 멀리두기 & 조명 어둡게' },
+      { time: '23:00', name: '취침' },
+    ]
+  }
+];
+
+// ──────────────────────────────────
+//  초기화
+// ──────────────────────────────────
+function init() {
+  const saved = localStorage.getItem('routines_v2');
+  if (saved) {
+    routines = JSON.parse(saved);
+  } else {
+    routines = JSON.parse(JSON.stringify(SAMPLE));
+    save();
+  }
+  render();
+}
+
+function save() {
+  localStorage.setItem('routines_v2', JSON.stringify(routines));
+}
+
+// ──────────────────────────────────
+//  렌더링
+// ──────────────────────────────────
+function render() {
+  const grid = document.getElementById('routineGrid');
+  const count = document.getElementById('countBadge');
+  count.textContent = `${routines.length}개`;
+
+  if (routines.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>아직 루틴이 없어요</h3>
+        <p>첫 번째 루틴을 만들어보세요!</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = routines.map((r, i) => cardHTML(r, i)).join('');
+}
+
+function cardHTML(r, i) {
+  const previewTasks = r.tasks.slice(0, 4);
+  const extraCount = r.tasks.length - 4;
+  const totalMins = calcDuration(r.tasks);
+
+  const taskChips = previewTasks.map(t => `
+    <div class="task-chip">
+      <span class="task-time">${t.time}</span>
+      <span class="task-name">${escHtml(t.name)}</span>
+    </div>
+  `).join('');
+
+  const moreChip = extraCount > 0
+    ? `<div class="task-chip more" onclick="openDetail('${r.id}')">+ ${extraCount}개 더보기</div>`
+    : '';
+
+  const authorTag = r.author
+    ? `<span class="author-tag">${escHtml(r.author)}</span>`
+    : `<span class="author-tag" style="opacity:0">—</span>`;
+
+  return `
+    <div class="card" style="animation-delay:${i * 0.07}s" onclick="openDetail('${r.id}')">
+      <div class="card-header">
+        <div class="card-meta">
+          <div class="card-category">${escHtml(r.category)}</div>
+          <div class="card-title">${escHtml(r.name)}</div>
+        </div>
+        <div class="card-emoji">${r.emoji || '📋'}</div>
+      </div>
+      <div class="card-stats">
+        <div class="stat">
+          <span class="stat-label">항목</span>
+          <span class="stat-value">${r.tasks.length}개</span>
+        </div>
+        ${r.tasks.length > 0 ? `
+        <div class="stat">
+          <span class="stat-label">시작</span>
+          <span class="stat-value">${r.tasks[0].time}</span>
+        </div>
+        ` : ''}
+        ${totalMins > 0 ? `
+        <div class="stat">
+          <span class="stat-label">총 시간</span>
+          <span class="stat-value">${formatDuration(totalMins)}</span>
+        </div>
+        ` : ''}
+      </div>
+      <div class="tasks-preview" onclick="event.stopPropagation()">
+        ${taskChips}
+        ${moreChip}
+      </div>
+      <div class="card-footer" onclick="event.stopPropagation()">
+        ${authorTag}
+        <div class="card-actions">
+          <button class="icon-btn" onclick="openEdit('${r.id}')">✎ 편집</button>
+          <button class="icon-btn delete" onclick="deleteRoutine('${r.id}')">✕</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ──────────────────────────────────
+//  상세 모달
+// ──────────────────────────────────
+function openDetail(id) {
+  const r = routines.find(x => x.id === id);
+  if (!r) return;
+
+  document.getElementById('detailTitle').textContent = `${r.emoji || '📋'} ${r.name}`;
+
+  const taskRows = r.tasks.map(t => `
+    <div class="detail-task">
+      <div class="detail-time">${t.time}</div>
+      <div class="detail-name">${escHtml(t.name)}</div>
+    </div>
+  `).join('');
+
+  const totalMins = calcDuration(r.tasks);
+  const pct = Math.min(100, (totalMins / 480) * 100); // 8시간 기준
+
+  document.getElementById('detailBody').innerHTML = `
+    <div style="display:flex; gap:2rem; flex-wrap:wrap; margin-bottom:0.5rem;">
+      <div class="stat"><span class="stat-label">카테고리</span><span class="stat-value" style="color:var(--accent2)">${escHtml(r.category)}</span></div>
+      <div class="stat"><span class="stat-label">항목 수</span><span class="stat-value">${r.tasks.length}개</span></div>
+      ${totalMins > 0 ? `<div class="stat"><span class="stat-label">총 소요 시간</span><span class="stat-value">${formatDuration(totalMins)}</span></div>` : ''}
+      ${r.author ? `<div class="stat"><span class="stat-label">작성자</span><span class="stat-value" style="color:var(--muted)">${escHtml(r.author)}</span></div>` : ''}
+    </div>
+    <div class="timeline-bar"><div class="timeline-fill" style="width:${pct}%"></div></div>
+    <div class="detail-tasks">${taskRows || '<p style="color:var(--muted);font-size:0.85rem;">태스크가 없어요.</p>'}</div>
+  `;
+
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeDetailModal() {
+  document.getElementById('detailModal').classList.remove('open');
+}
+
+// ──────────────────────────────────
+//  생성 / 편집 모달
+// ──────────────────────────────────
+function openCreateModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = '새 루틴 만들기';
+  document.getElementById('routineName').value = '';
+  document.getElementById('routineCategory').value = '아침';
+  document.getElementById('routineEmoji').value = '';
+  document.getElementById('routineAuthor').value = '';
+  resetTasksEditor([]);
+  document.getElementById('createModal').classList.add('open');
+}
+
+function openEdit(id) {
+  const r = routines.find(x => x.id === id);
+  if (!r) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = '루틴 편집';
+  document.getElementById('routineName').value = r.name;
+  document.getElementById('routineCategory').value = r.category;
+  document.getElementById('routineEmoji').value = r.emoji || '';
+  document.getElementById('routineAuthor').value = r.author || '';
+  resetTasksEditor(r.tasks);
+  document.getElementById('createModal').classList.add('open');
+}
+
+function closeCreateModal() {
+  document.getElementById('createModal').classList.remove('open');
+}
+
+function resetTasksEditor(tasks) {
+  const editor = document.getElementById('tasksEditor');
+  editor.innerHTML = '';
+  if (tasks.length === 0) {
+    addTaskRow();
+  } else {
+    tasks.forEach(t => addTaskRow(t.time, t.name));
+  }
+}
+
+function addTaskRow(time = '', name = '') {
+  const editor = document.getElementById('tasksEditor');
+  const row = document.createElement('div');
+  row.className = 'task-row';
+  row.innerHTML = `
+    <input class="time-input" type="time" value="${time}" placeholder="00:00" />
+    <input class="name-input" type="text" value="${escHtml(name)}" placeholder="예) 물 한 잔 마시기" />
+    <button class="remove-task" onclick="this.parentElement.remove()">−</button>
+  `;
+  editor.appendChild(row);
+}
+
+function saveRoutine() {
+  const name = document.getElementById('routineName').value.trim();
+  if (!name) { showToast('루틴 이름을 입력해주세요 😅'); return; }
+
+  const category = document.getElementById('routineCategory').value;
+  const emoji = document.getElementById('routineEmoji').value.trim() || '📋';
+  const author = document.getElementById('routineAuthor').value.trim();
+
+  const rows = document.querySelectorAll('#tasksEditor .task-row');
+  const tasks = [];
+  rows.forEach(row => {
+    const time = row.querySelector('.time-input').value.trim();
+    const tname = row.querySelector('.name-input').value.trim();
+    if (tname) tasks.push({ time: time || '--:--', name: tname });
+  });
+
+  // 시간 순 정렬
+  tasks.sort((a, b) => a.time.localeCompare(b.time));
+
+  if (editingId) {
+    const idx = routines.findIndex(x => x.id === editingId);
+    if (idx !== -1) {
+      routines[idx] = { ...routines[idx], name, category, emoji, author, tasks };
+    }
+  } else {
+    routines.unshift({ id: `r-${Date.now()}`, name, category, emoji, author, tasks });
+  }
+
+  save();
+  render();
+  closeCreateModal();
+  showToast(editingId ? '루틴이 수정됐어요 ✓' : '새 루틴이 저장됐어요 ✓');
+}
+
+function deleteRoutine(id) {
+  if (!confirm('이 루틴을 삭제할까요?')) return;
+  routines = routines.filter(x => x.id !== id);
+  save();
+  render();
+  showToast('삭제했어요');
+}
+
+// ──────────────────────────────────
+//  유틸
+// ──────────────────────────────────
+function calcDuration(tasks) {
+  if (tasks.length < 2) return 0;
+  const valid = tasks.filter(t => t.time && t.time !== '--:--');
+  if (valid.length < 2) return 0;
+  const first = valid[0].time;
+  const last  = valid[valid.length - 1].time;
+  const [fh, fm] = first.split(':').map(Number);
+  const [lh, lm] = last.split(':').map(Number);
+  return (lh * 60 + lm) - (fh * 60 + fm);
+}
+
+function formatDuration(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h === 0) return `${m}분`;
+  if (m === 0) return `${h}시간`;
+  return `${h}시간 ${m}분`;
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// 배경 클릭 시 모달 닫기
+document.getElementById('createModal').addEventListener('click', function(e) {
+  if (e.target === this) closeCreateModal();
+});
+document.getElementById('detailModal').addEventListener('click', function(e) {
+  if (e.target === this) closeDetailModal();
+});
+
+init();
+</script>
+</body>
+</html>
